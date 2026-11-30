@@ -23,6 +23,6 @@ services:
       - ./.env:/opt/h2tg/.env
     restart: always
 ```
-#### 三、输入`docker-comopse up -d`即启动成功
+#### 三、输入`docker-compose up -d`即启动成功（新版 Docker 也可使用 `docker compose up -d`）
 #### 四、效果图
 ![image](https://github.com/slippersheepig/hostloc2tg/assets/58287293/18f6866b-856f-4ac6-b1ac-f5b211c120af)
