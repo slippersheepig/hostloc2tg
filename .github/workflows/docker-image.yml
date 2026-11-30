@@ -1,4 +1,4 @@
-name: ci
+name: Build and Publish Docker image
 
 on:
   workflow_run:
@@ -11,6 +11,8 @@ on:
 jobs:
   docker:
     runs-on: ubuntu-latest
+    # 仅在 push 到 main 或 Auto Merge 工作流成功结束时才构建，避免合并失败也触发构建
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -23,6 +25,12 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
@@ -31,4 +39,7 @@ jobs:
             linux/amd64
             linux/arm64
           push: true
-          tags: sheepgreen/h2tg:latest
+          # 一次构建同时发布到 Docker Hub 与 GHCR，避免重复构建相同镜像
+          tags: |
+            sheepgreen/h2tg:latest
+            ghcr.io/${{ github.repository_owner }}/h2tg:latest
