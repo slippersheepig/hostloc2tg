@@ -1,7 +1,9 @@
 FROM python:alpine
 WORKDIR /h2tg
-RUN apk add --no-cache gcc musl-dev libffi-dev
+COPY requirements.txt .
+RUN apk add --no-cache --virtual .build-deps gcc musl-dev libffi-dev \
+    && pip install --no-cache-dir -r requirements.txt \
+    && apk del .build-deps
 COPY . .
-RUN pip install --no-cache-dir -r requirements.txt
-RUN apk del gcc musl-dev libffi-dev
 CMD ["python", "main.py"]
+
